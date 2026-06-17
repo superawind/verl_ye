@@ -1,0 +1,49 @@
+# 配置文件示例：如何在RL训练中添加system prompt
+# 
+# 使用方法：
+# 1. 创建自定义数据集类（参考 examples/add_system_prompt_example.py）
+# 2. 在配置文件中指定 custom_cls
+# 3. 可选：通过配置传递system prompt内容
+
+hydra:
+  searchpath:
+    - file://verl/trainer/config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+data:
+  # 数据文件路径
+  data_files: "path/to/your/data.parquet"
+  
+  # 数据加载配置
+  max_prompt_length: 2048
+  max_response_length: 2048
+  train_batch_size: 256
+  return_raw_chat: True
+  
+  # ========== 关键配置：指定自定义数据集类 ==========
+  custom_cls:
+    path: "examples/add_system_prompt_example.py"  # 你的自定义数据集类文件路径
+    name: CustomRLHFDatasetWithSystemPrompt  # 类名
+  
+  # ========== 可选：通过配置传递system prompt ==========
+  # 如果你的自定义数据集类支持从配置读取system_prompt，可以这样设置：
+  system_prompt: |
+    You are an expert Python programmer. 
+    You will be given a question (problem specification) and will generate a correct Python program 
+    that matches the specification and passes all tests.
+    Please think step by step and provide clear, well-commented code.
+
+# 其他训练配置...
+actor_rollout_ref:
+  # ... 其他配置
+
+# 注意：
+# 1. 如果你的数据已经包含system prompt，自定义数据集类会检测并可以选择替换或保留
+# 2. system prompt会被添加到messages列表的开头
+# 3. tokenizer的chat_template会自动处理system消息的格式化
+
+
+
